@@ -10,7 +10,7 @@ export function getWebviewContent(
 	const isSchematic = documentPath.endsWith('.kicad_sch');
 	const scriptUri = webviewPanel.webview.asWebviewUri(
 		vscode.Uri.joinPath(extensionUri, 'media', 'kicanvas.js')
-	).with({ query: 'v=kicanvas-2d-v2' });
+	).with({ query: 'v=kicanvas-2d-v3' });
 
 	const previewText = documentPath.endsWith('.kicad_pcb')
 		? normalizePreviewNets(document.getText()) : document.getText();

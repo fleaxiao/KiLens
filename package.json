@@ -171,7 +171,7 @@
 		"vscode:prepublish": "npm run package-web",
 		"compile-web": "node scripts/bundle-3d.cjs && webpack",
 		"test-ratsnest": "node scripts/test-preview-nets.cjs && node scripts/test-ratsnest.cjs && node scripts/test-ratsnest-browser.cjs",
-		"patch-kicanvas": "node scripts/patch-kicanvas-rounded-rect.cjs && node scripts/patch-kicanvas-front-component-order.cjs && node scripts/patch-kicanvas-copper-opacity.cjs",
+		"patch-kicanvas": "node scripts/patch-kicanvas-rounded-rect.cjs && node scripts/patch-kicanvas-front-component-order.cjs && node scripts/patch-kicanvas-copper-opacity.cjs && node scripts/patch-kicanvas-schematic-symbols.cjs",
 		"watch-web": "node scripts/bundle-3d.cjs && webpack --watch",
 		"package-web": "node scripts/bundle-3d.cjs && webpack --env extensionOnly --mode production --devtool hidden-source-map",
 		"package": "vsce package",

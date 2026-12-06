@@ -49,10 +49,7 @@ async function browserTests() {
             } });
         });
         const pcb = fs.readFileSync('scripts/fixtures/preview.kicad_pcb', 'utf8');
-        const schematic = `(kicad_sch (version 20250114) (generator "eeschema")
-            (uuid "579a8384-f4c5-4531-89a0-fcfc5cc04b41") (paper "A4") (lib_symbols)
-            (wire (pts (xy 50 50) (xy 100 50)) (stroke (width 0) (type default)) (uuid "30a83884-f4c5-4531-89a0-fcfc5cc04b41"))
-            (text "PNG export" (at 80 55 0) (effects (font (size 1.27 1.27))) (uuid "41a83884-f4c5-4531-89a0-fcfc5cc04b41")))`;
+        const schematic = fs.readFileSync('scripts/fixtures/preview.kicad_sch', 'utf8');
         await page.route('**/*', route => {
             const url = new URL(route.request().url());
             if (url.hostname !== 'kilens.test') return route.abort();
@@ -133,6 +130,22 @@ async function browserTests() {
         assert.equal(await page.locator('.export-image-status').isVisible(), false, 'Ignores stale replies');
         await page.goto('https://kilens.test/design.kicad_sch');
         await page.waitForFunction(() => getViewer()?.layers && !document.querySelector('.layers-toolbar-button').disabled);
+        const schematicDetails = await page.evaluate(() => {
+            const viewer = getViewer();
+            const { symbols, wires } = viewer.schematic;
+            const instances = [...symbols.values()];
+            const pinBounds = viewer.layers.by_name(':Symbol:Pin').bbox;
+            return {
+                pins: instances.map(symbol => symbol.unit_pins.map(pin => [pin.definition.name.text, pin.alternate ?? null])),
+                pinsReachWire: pinBounds.valid && pinBounds.x <= wires[0].pts[1].x,
+                firstValue: instances[0].properties.get('Value').shown_text
+            };
+        });
+        assert.deepEqual(schematicDetails, {
+            pins: [[['GND', null], ['IN', null]], [['GND', null], ['ALT_IN', 'SENSE']], [['GND', null], ['ALT_IN', null]]],
+            pinsReachWire: true,
+            firstValue: 'dc=12'
+        }, 'Schematic renders library pins for missing and partial records and resolves local fields');
         assert.equal(await page.evaluate(() => getViewer().layers.by_name(':DrawingSheet').visible), false, 'Schematic Page starts hidden');
         await page.getByRole('button', { name: 'Layers', exact: true }).click();
         await page.getByRole('checkbox', { name: 'Page', exact: true }).check();
